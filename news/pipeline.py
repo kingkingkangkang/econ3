@@ -30,6 +30,7 @@ def collect(win: Window) -> list[dict]:
     """분야별로 검색만 시키고, 후보 목록은 검색 결과에서 코드가 직접 만들어요."""
     found: dict[str, dict] = {}
     skipped_date = 0
+    errors: list[str] = []
     for group, topics in config.COLLECT_GROUPS.items():
         try:
             res = claude.call(
@@ -42,6 +43,7 @@ def collect(win: Window) -> list[dict]:
             )
         except claude.ClaudeError as e:
             print(f"  · {group} 검색 실패로 건너뜀 — {str(e)[:150]}")
+            errors.append(str(e))
             continue
         for key, hit in claude.search_result_urls(res["blocks"]).items():
             dom = domain_of(hit["url"])
@@ -57,6 +59,9 @@ def collect(win: Window) -> list[dict]:
                 "title": hit["title"], "url": hit["url"], "published": hit["page_age"], "group": group,
                 "when_date": when_date, "when_time": when_time,
             }
+    if len(errors) == len(config.COLLECT_GROUPS):
+        # API가 아예 안 되는 날(크레딧 부족, 키 문제 등)을 '기사 없음'으로 보내지 않고 실패로 알려요
+        raise claude.ClaudeError("후보 수집이 모두 실패했어요 — " + errors[0])
     out = list(found.values())
     print(f"  · 후보 {len(out)}개 (날짜가 범위 밖이라 제외 {skipped_date}개)")
     return out

@@ -135,6 +135,24 @@ def _post(payload: dict, beta: str | None = None) -> dict:
     raise ClaudeError("API 재시도 횟수 초과")
 
 
+def friendly(err: str) -> str:
+    """API 오류를 사람이 알아볼 수 있는 짧은 원인으로 바꿔요 (실패 카톡·요약에 넣어요)."""
+    e = err.lower()
+    if "credit balance" in e:
+        return "Claude 크레딧이 부족해요 (Console → Billing에서 충전)"
+    if "anthropic_api_key가 설정되지" in e:
+        return "GitHub Secrets에 ANTHROPIC_API_KEY가 없어요"
+    if " 401" in e or "authentication_error" in e or "x-api-key" in e:
+        return "Claude API 키가 만료됐거나 틀렸어요 (새 키를 Secrets에 등록)"
+    if " 403" in e or "permission_error" in e:
+        return "Claude API 키에 권한이 없어요"
+    if " 404" in e and "model" in e:
+        return "Claude 모델 이름을 찾을 수 없어요"
+    if "529" in e or "overloaded" in e or "재시도 횟수 초과" in e:
+        return "Claude 서버가 붐벼요 (잠시 뒤 다시 실행)"
+    return err[:80]
+
+
 # 사이트가 Anthropic의 자동 접근을 막아둔 경우, API가 그 도메인 목록을 알려줘요.
 # 그 도메인은 이번 실행에서 빼고 다시 시도해요 (사이트 운영자의 선택을 존중).
 _BLOCKED_RE = re.compile(r"domains are not accessible to our user agent: \[(.*?)\]", re.S)

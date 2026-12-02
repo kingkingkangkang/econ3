@@ -30,7 +30,14 @@ STATE = Path(".state")
 def cmd_build(args) -> None:
     issue_date = date.fromisoformat(args.date) if args.date else today_issue_date()
     win = window_for(issue_date)
-    articles, excluded = pipeline.run(win)
+    try:
+        articles, excluded = pipeline.run(win)
+    except claude.ClaudeError as e:
+        reason = claude.friendly(str(e).split(" — ", 1)[-1])
+        STATE.mkdir(exist_ok=True)
+        (STATE / "error.txt").write_text(reason, encoding="utf-8")
+        kakao.summary(f"## {label(issue_date)} 뉴스 만들기 실패\n\n원인: {reason}\n\n```\n{str(e)[:1500]}\n```")
+        raise
     path = render.render_day(win, articles, excluded, rebuild=False)
     render.rebuild_all()   # 월 목록·휴지통 정리, 예전 구조 옮기기까지 함께
     url = render.page_url(issue_date)
@@ -85,11 +92,21 @@ def wait_until_send_time() -> None:
         time.sleep(wait)
 
 
+def failure_text(day: str, reason: str = "") -> str:
+    """실패 카톡 문구 (200자 이내). reason: 알아낸 원인이 있으면 넣어요."""
+    head = f"[{day} 오늘의 경제 3]\n오늘 뉴스를 만들지 못했어요."
+    tail = "\nGitHub Actions 탭에서 자세한 기록을 확인해 주세요."
+    if reason:
+        room = config.KAKAO_TEXT_LIMIT - len(head) - len(tail) - len("\n원인: ")
+        head += "\n원인: " + (reason if len(reason) <= room else reason[:room - 1] + "…")
+    return head + tail
+
+
 def cmd_notify_failure(args) -> None:
+    err = STATE / "error.txt"
+    reason = err.read_text(encoding="utf-8").strip() if err.exists() else ""
     token = kakao.access_token()
-    kakao.send_text(token, f"[{label(today_issue_date())} 오늘의 경제 3]\n오늘 뉴스를 만들지 못했어요. "
-                           "GitHub 저장소의 Actions 탭에서 오류 기록을 확인해 주세요.",
-                    render.pages_base_url(), "페이지 열기")
+    kakao.send_text(token, failure_text(label(today_issue_date()), reason), render.pages_base_url(), "페이지 열기")
 
 
 def cmd_rebuild(args) -> None:
