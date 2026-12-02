@@ -67,6 +67,14 @@ jobs:
           name: state
           path: .state
           include-hidden-files: true
+      - name: 실패 원인 넘기기
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: error
+          path: .state/error.txt
+          if-no-files-found: ignore
+          include-hidden-files: true
 
   deploy:
     needs: build
@@ -125,5 +133,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        continue-on-error: true   # 원인을 못 알아낸 실패면 파일이 없어요
+        with:
+          name: error
+          path: .state
       - name: 실패 알림 카톡
         run: python -m news.main notify-failure
