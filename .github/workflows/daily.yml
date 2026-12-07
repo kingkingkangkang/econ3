@@ -4,6 +4,9 @@ on:
   schedule:
     # 한국시간 월~금 07:40 시작 (= UTC 일~목 22:40). 08:00에 맞춰 카톡을 보내요.
     - cron: "40 22 * * 0-4"
+    # 예비 실행: GitHub이 예약 실행을 빠뜨리는 날 대비 (한국 월~금 08:17 = UTC 일~목 23:17).
+    # 오늘 뉴스가 이미 있으면 Claude를 부르지 않고 바로 끝나요.
+    - cron: "17 23 * * 0-4"
   workflow_dispatch:
     inputs:
       date:
@@ -28,6 +31,8 @@ jobs:
     timeout-minutes: 40
     permissions:
       contents: write
+    outputs:
+      skip: ${{ steps.check.outputs.done }}
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       INPUT_DATE: ${{ github.event.inputs.date }}
@@ -39,10 +44,17 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
 
+      - name: 오늘 이미 만들었는지 확인 (예약 실행만)
+        id: check
+        if: github.event_name == 'schedule'
+        run: python -m news.main check-done
+
       - name: 뉴스 만들기
+        if: steps.check.outputs.done != 'true'
         run: python -m news.main build --date "$INPUT_DATE"
 
       - name: 지난 뉴스 기록 저장
+        if: steps.check.outputs.done != 'true'
         run: |
           git config user.name "econ3-bot"
           git config user.email "econ3-bot@users.noreply.github.com"
@@ -60,9 +72,11 @@ jobs:
           exit 1
 
       - uses: actions/upload-pages-artifact@v3
+        if: steps.check.outputs.done != 'true'
         with:
           path: docs
       - uses: actions/upload-artifact@v4
+        if: steps.check.outputs.done != 'true'
         with:
           name: state
           path: .state
@@ -78,6 +92,7 @@ jobs:
 
   deploy:
     needs: build
+    if: needs.build.outputs.skip != 'true'   # 예비 실행인데 이미 만들었으면 배포·카톡 모두 건너뛰어요
     runs-on: ubuntu-latest
     permissions:
       pages: write
