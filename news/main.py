@@ -58,6 +58,26 @@ def cmd_build(args) -> None:
                   f"```\n{text}\n```\n\n### 토큰 사용량\n\n{claude.USAGE.markdown()}")
 
 
+def already_done(dt: date) -> str:
+    """오늘 호가 이미 만들어졌으면 그 이유를, 아니면 ""를 돌려줘요 (예비 실행이 중복으로 보내지 않게)."""
+    if render.data_path(dt).exists():
+        return f"{dt.isoformat()} 뉴스가 이미 만들어져 있어요"
+    if any(e.get("date") == dt.isoformat() for e in render.load_trash()):
+        return f"{dt.isoformat()} 뉴스는 만든 뒤 휴지통으로 옮겨져 있어요"
+    return ""
+
+
+def cmd_check_done(args) -> None:
+    """예약 실행 시작 전에 확인: 이미 만들었으면 done=true (이후 단계는 건너뛰어요)."""
+    import os
+    reason = already_done(today_issue_date())
+    print(f"  · {reason} → 이번 예비 실행은 건너뛰어요" if reason else "  · 오늘 뉴스가 아직 없어요 → 만들어요")
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a", encoding="utf-8") as f:
+            f.write(f"done={'true' if reason else 'false'}\n")
+
+
 def cmd_wait_pages(args) -> None:
     state = json.loads((STATE / "today.json").read_text(encoding="utf-8"))
     url = state["url"]
@@ -140,6 +160,7 @@ def main(argv=None) -> int:
     b = sub.add_parser("build")
     b.add_argument("--date", default="")
     sub.add_parser("wait-pages")
+    sub.add_parser("check-done")
     s = sub.add_parser("send")
     s.add_argument("--no-wait", action="store_true")
     sub.add_parser("notify-failure")
@@ -154,7 +175,7 @@ def main(argv=None) -> int:
     k.add_argument("--code", required=True)
     args = p.parse_args(argv)
     {
-        "build": cmd_build, "wait-pages": cmd_wait_pages, "send": cmd_send,
+        "build": cmd_build, "check-done": cmd_check_done, "wait-pages": cmd_wait_pages, "send": cmd_send,
         "notify-failure": cmd_notify_failure, "kakao-setup": cmd_kakao_setup, "delete": cmd_delete, "restore": cmd_restore,
         "purge": cmd_purge,
         "rebuild": cmd_rebuild,
