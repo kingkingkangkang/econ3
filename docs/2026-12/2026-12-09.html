@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>12/9(수) 오늘의 경제 3</title>
+<script>
+// 지우기·복구 직후 10분 동안은 다른 페이지도 브라우저 캐시 대신 최신 버전으로 열어요.
+(function(){
+  try{
+    var t = +localStorage.getItem("econ3.editedAt") || 0;
+    if(!t || Date.now() - t > 600000) return;
+    var q = new URLSearchParams(location.search);
+    if(q.get("v") === String(t)) return;
+    q.set("v", String(t));
+    location.replace(location.pathname + "?" + q.toString() + location.hash);
+  }catch(e){}
+})();
+</script>
+<style>
+:root{
+  --bg:#f5f4f0; --card:#ffffff; --text:#1d1d1f; --muted:#6b6b70; --line:#e6e4de;
+  --macro:#2f5fd0; --macro-bg:#e8eefc;
+  --market:#1f8a5b; --market-bg:#e3f4ec;
+  --corporate:#7a4cc2; --corporate-bg:#f0e9fb;
+  --korea-bg:#f2f6ff; --korea-line:#c9d7f7;
+  --warn:#9a5b00; --warn-bg:#fff4e0; --warn-line:#f1d29a;
+  --btn:#1d1d1f; --btn-text:#ffffff;
+  --danger:#c62828;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#121214; --card:#1c1c1f; --text:#ececef; --muted:#a0a0a8; --line:#2c2c31;
+    --macro:#8fb0ff; --macro-bg:#1d2a48;
+    --market:#6fd3a3; --market-bg:#173327;
+    --corporate:#c4a5f5; --corporate-bg:#2c2140;
+    --korea-bg:#1a2233; --korea-line:#2e3d5e;
+    --warn:#f3c26b; --warn-bg:#33270f; --warn-line:#5a4519;
+    --btn:#ececef; --btn-text:#121214;
+    --danger:#ff6b6b;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+  font-size:16px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+a{color:inherit}
+.eyebrow{margin:0;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--muted)}
+h1{margin:4px 0 2px;font-size:26px;line-height:1.3}
+.range{margin:0;font-size:13px;color:var(--muted)}
+.toc{margin:18px 0 8px;padding:0;list-style:none;display:grid;gap:6px}
+.toc a{display:flex;gap:10px;align-items:baseline;text-decoration:none;padding:10px 12px;background:var(--card);
+  border:1px solid var(--line);border-radius:12px;font-size:15px;line-height:1.45}
+.toc .n{font-weight:800;color:var(--muted);min-width:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin-top:14px;scroll-margin-top:12px}
+.meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.num{width:24px;height:24px;border-radius:50%;background:var(--text);color:var(--card);display:inline-flex;
+  align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.chip{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px}
+.chip.macro{color:var(--macro);background:var(--macro-bg)}
+.chip.market{color:var(--market);background:var(--market-bg)}
+.chip.corporate{color:var(--corporate);background:var(--corporate-bg)}
+.chip.warn{color:var(--warn);background:var(--warn-bg)}
+.card h2{margin:10px 0 6px;font-size:20px;line-height:1.4}
+.score{margin-left:auto;font-size:13px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.scorebar{margin:-2px 0 8px;font-size:12px;color:var(--muted)}
+.excluded{margin-top:22px;padding:16px;background:var(--card);border:1px dashed var(--line);border-radius:16px}
+.excluded h3{margin:0;font-size:17px}
+.ex-desc{margin:2px 0 8px;font-size:13px;color:var(--muted)}
+.excluded ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.excluded li{padding-top:10px;border-top:1px solid var(--line)}
+.excluded li:first-child{border-top:0;padding-top:0}
+.ex-sum{margin:6px 0 2px;font-weight:600;font-size:15px}
+.ex-about{margin:2px 0 4px;font-size:14px}
+.ex-src{color:var(--muted);font-size:12px}
+.ex-reason{margin:0;font-size:13px;color:var(--muted)}
+.what{margin:0 0 8px;font-weight:600}
+.details{margin:0;padding-left:18px}
+.details li{margin:4px 0}
+.glossary{margin-top:10px;font-size:14px;border-top:1px dashed var(--line);padding-top:8px}
+.glossary summary{cursor:pointer;color:var(--muted);font-weight:700}
+.glossary dt{font-weight:700;margin-top:6px}
+.glossary dd{margin:0;color:var(--muted)}
+.korea{margin-top:12px;padding:10px 12px;background:var(--korea-bg);border:1px solid var(--korea-line);border-radius:10px;font-size:15px}
+.korea strong{color:var(--macro);margin-right:4px}
+.notice{margin-top:10px;padding:10px 12px;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:10px;font-size:14px}
+.notice strong{color:var(--warn)}
+.notice p{margin:4px 0 0}
+.src{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted)}
+.src-link{margin-left:auto;display:inline-flex;align-items:center;gap:6px}  /* 줄이 넘어가도 원문 보기 버튼은 항상 오른쪽 */
+.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;background:var(--btn);color:var(--btn-text);
+  padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+.paid{font-size:11px;font-weight:800;padding:2px 6px;border-radius:6px;background:var(--warn-bg);color:var(--warn)}
+.empty{margin-top:18px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.site{margin-top:28px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+.site a{font-weight:700}
+.list{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.list a{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.list .d{font-weight:800}
+.list .t{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.code-box{margin-top:16px;padding:16px;background:var(--card);border:2px solid var(--macro);border-radius:16px}
+.code-box code{display:block;margin:8px 0;padding:10px;background:var(--bg);border-radius:8px;font-size:14px;word-break:break-all}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.top-actions{display:flex;gap:8px;flex:none}
+.crumb{margin:0 0 10px;font-size:13px}
+.crumb a{color:var(--muted);text-decoration:none;font-weight:700}
+a.icon-btn{text-decoration:none;position:relative}
+.badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;
+  background:var(--danger);color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.chip{color:var(--muted);background:var(--bg)}
+.m-title{font-weight:600;color:var(--muted);font-size:14px;margin-left:4px}
+.list .t.sub{font-size:13px}
+.muted-line{font-style:italic}
+.hint-line{margin:12px 0 0;font-size:13px;color:var(--muted)}
+.trash-item{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.trash-item .t{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.trash-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.trash-head .d{font-weight:800}
+
+.icon-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;
+  border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
+.icon-btn[aria-pressed="true"]{background:var(--text);color:var(--card)}
+.pick{display:none}
+body.editing .pick{display:inline-block;width:16px;height:16px;border:2px solid var(--muted);border-radius:4px;
+  margin-right:8px;vertical-align:-3px}
+body.editing .day .sel .pick,body.editing .day.whole .pick{background:var(--danger);border-color:var(--danger)}
+body.editing .day .sel,body.editing .day.whole .t{text-decoration:line-through;color:var(--danger)}
+body.editing .trash-item{cursor:pointer}
+body.editing .trash-item.sel{border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text)}
+body.editing .trash-item.sel .trash-head .pick,body.editing .tline.sel .pick{background:var(--text);border-color:var(--text)}
+body.editing .tline.sel{color:var(--text);font-weight:600}
+.tline .left{font-size:12px;margin-left:4px}
+.primary{background:var(--btn);color:var(--btn-text);border-color:var(--btn)!important}
+.primary:disabled{opacity:.4;cursor:default}
+body.editing .day-link{cursor:pointer;border-style:dashed}
+.edit-help{margin:12px 0 0;font-size:13px;color:var(--muted)}
+.edit-bar{position:sticky;bottom:12px;margin-top:16px;padding:12px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+.edit-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.edit-actions span{margin-right:auto;font-size:14px;font-weight:700}
+.edit-actions button{font:inherit;font-size:14px;font-weight:700;padding:8px 12px;border-radius:10px;
+  border:1px solid var(--line);cursor:pointer}
+.ghost{background:transparent;color:var(--text)}
+.danger{background:var(--danger);color:#fff;border-color:var(--danger)!important}
+.danger:disabled{opacity:.4;cursor:default}
+.edit-msg{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.edit-msg:empty{display:none}
+.token-box{margin-bottom:10px;font-size:13px}
+.token-box input{display:block;width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--line);
+  background:var(--bg);color:var(--text);font:inherit}
+.token-note{margin:6px 0 0;color:var(--muted)}
+.code-box button{font:inherit;font-weight:700;padding:8px 14px;border-radius:10px;border:0;background:var(--btn);color:var(--btn-text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">오늘의 경제 3</p>
+  <h1>12월 9일 수요일</h1>
+  <p class="range">수집 범위: 12/8(화) 08:00 ~ 12/9(수) 08:00 한국시간</p>
+</header>
+
+
+<ol class="toc">
+  
+  <li><a href="#a1"><span class="n">1</span><span>연준, 오늘 밤 금리 0.25%p 올릴 듯…내년이 관건</span></a></li>
+  
+  <li><a href="#a2"><span class="n">2</span><span>연준 결정 앞두고 미국 국채금리 소폭 상승</span></a></li>
+  
+  <li><a href="#a3"><span class="n">3</span><span>AI 덕에 영원할 줄 알았던 메모리 호황에 금이 가요</span></a></li>
+  
+</ol>
+
+
+<article class="card" id="a1">
+  <div class="meta">
+    <span class="num">1</span>
+    <span class="chip macro">거시·정책</span>
+    
+    <span class="score">79점</span>
+  </div>
+  <h2>연준, 오늘 밤 금리 0.25%p 올릴 듯…내년이 관건</h2>
+  
+  <p class="scorebar">파급력 38/40 · 한국 연관성 18/25 · 새로움 8/20 · 후속성 15/15</p>
+  
+  <p class="what">미국 연준이 현지시간 9일 금리 결정을 앞두고 있고, 물가가 계속 높아서 금리 인상이 거의 확실하다는 전망이 나와요.</p>
+  
+  <ul class="details">
+    <li>연준은 미국 동부시간 9일 오후 2시에 금리 결정을 발표해요. 0.25%포인트 올려 기준금리를 4~4.25%로 만들 것으로 널리 예상돼요.</li><li>직전 회의에서는 경제 성장이 탄탄하다는 이유로 물가가 높은데도 금리를 올리지 않고 묶어 뒀어요.</li><li>미국 소비자물가는 연준 목표인 연 2%를 크게 웃돌고 있어요. 목요일 발표될 소비자물가지수(CPI)는 연 3.7% 상승이 예상돼요.</li><li>연준은 이란 전쟁에 따른 에너지 가격 급등이나 트럼프 행정부의 관세 같은 일회성 충격만으로 물가가 오르는 게 아니라고 걱정해요. 그래서 높은 금리를 더 오래 유지해야 할 수 있다고 봐요.</li><li>다만 엔비디아와 인공지능(AI) 우려로 주식시장이 흔들리고, 식료품과 공공요금까지 올라 소비자 부담도 커진 때라 금리 인상이 쉽지 않은 시점이에요.</li><li>Empower의 마르타 노턴 수석 투자전략가는 물가가 6년 가까이 목표를 크게 웃돌았고 서비스 물가도 쉽게 안 꺾인다고 했어요. 그래서 연준이 움직여야 한다고 느낀다는 설명이에요.</li><li>시장은 오후 2시 30분 케빈 워시 의장의 기자회견에서 2027년 금리 방향의 힌트를 찾을 거예요. 모건스탠리의 마이클 가펜은 워시 의장이 최근 에너지 가격 하락이나 주가 하락을 강조하면 금리를 크게 더 올리지 않을 신호로 읽힐 수 있다고 봤어요.</li>
+  </ul>
+  
+  
+  <details class="glossary">
+    <summary>용어 풀이</summary>
+    <dl>
+      <dt>소비자물가지수(CPI)</dt><dd>소비자가 사는 물건과 서비스 가격이 얼마나 올랐는지 보여주는 대표적인 물가 지표예요.</dd><dt>연방기금금리</dt><dd>미국 연준이 정하는 기준금리로, 대출과 예금 등 다른 금리의 기준이 돼요.</dd>
+    </dl>
+  </details>
+  
+  <div class="korea"><strong>한국엔?</strong>미국 금리가 오르면 한국과의 금리 차이가 커져 원/달러 환율에 부담이 될 수 있어요.</div>
+  
+  <div class="src">
+    <span class="src-name">출처: Yahoo Finance</span>
+    <span class="src-link">
+      
+      <a class="btn" href="https://finance.yahoo.com/economy/policy/articles/federal-likely-raise-interest-rates-164726632.html" target="_blank" rel="noopener">원문 보기 · Yahoo Finance</a>
+    </span>
+  </div>
+</article>
+
+<article class="card" id="a2">
+  <div class="meta">
+    <span class="num">2</span>
+    <span class="chip market">시장</span>
+    
+    <span class="score">63점</span>
+  </div>
+  <h2>연준 결정 앞두고 미국 국채금리 소폭 상승</h2>
+  
+  <p class="scorebar">파급력 28/40 · 한국 연관성 12/25 · 새로움 10/20 · 후속성 13/15</p>
+  
+  <p class="what">투자자들이 올해 마지막 연준 금리 결정을 기다리는 가운데, 화요일 미국 국채 금리(수익률)가 조금 올랐어요.</p>
+  
+  <ul class="details">
+    <li>기준물인 10년물 국채 금리는 2bp(베이시스포인트) 넘게 올라 5.026%가 됐어요. 2년물은 3bp 넘게 올라 4.832%, 30년물은 2bp 넘게 올라 5.391%예요.</li><li>CME 페드워치에 따르면 시장은 연준이 기준금리를 0.25%포인트 올릴 확률을 약 95%로 보고 있어요.</li><li>연준은 9월에 기준금리를 3.75~4%로 올렸어요. 2023년 이후 첫 인상이었어요.</li><li>도이체방크는 이번 주 두 번째 인상이 나오고, 점도표에서도 추가 긴축 가능성이 드러날 것으로 봤어요. 기본 시나리오는 내년 1월과 3월에 각각 0.25%포인트씩 더 올리는 거예요.</li><li>도이체방크는 연준이 금융 여건을 더 조이려 하지만 시장 변동성이 커서 워시 의장이 메시지를 내기 까다롭다고도 짚었어요.</li><li>같은 날 실시된 10년물 국채 입찰은 BMO가 &#39;강한&#39; 수요였다고 평가했어요.</li>
+  </ul>
+  
+  
+  <details class="glossary">
+    <summary>용어 풀이</summary>
+    <dl>
+      <dt>국채 수익률(금리)</dt><dd>국채를 사서 만기까지 들고 있을 때 받는 연 수익률이에요. 국채 가격과 반대로 움직여요.</dd><dt>베이시스포인트(bp)</dt><dd>금리 변화를 나타내는 단위로, 1bp는 0.01%예요.</dd><dt>점도표</dt><dd>연준 위원들이 앞으로 금리가 어디까지 갈지 점으로 찍어 보여주는 전망표예요.</dd>
+    </dl>
+  </details>
+  
+  <div class="korea"><strong>한국엔?</strong>미국 장기금리가 5%를 넘는 높은 수준이라, 원/달러 환율과 국내 시장금리에 부담으로 작용할 수 있어요.</div>
+  
+  <div class="src">
+    <span class="src-name">출처: CNBC</span>
+    <span class="src-link">
+      
+      <a class="btn" href="https://www.cnbc.com/2026/12/08/treasury-yields-fed-rate-decision-december.html" target="_blank" rel="noopener">원문 보기 · CNBC</a>
+    </span>
+  </div>
+</article>
+
+<article class="card" id="a3">
+  <div class="meta">
+    <span class="num">3</span>
+    <span class="chip corporate">기업·산업</span>
+    
+    <span class="score">72점</span>
+  </div>
+  <h2>AI 덕에 영원할 줄 알았던 메모리 호황에 금이 가요</h2>
+  
+  <p class="scorebar">파급력 25/40 · 한국 연관성 24/25 · 새로움 12/20 · 후속성 11/15</p>
+  
+  <p class="what">AI 수요로 길게 이어질 줄 알았던 메모리 반도체 호황이 흔들리면서, 가격 상승세가 꺾이고 관련 주가도 크게 빠졌어요.</p>
+  
+  <ul class="details">
+    <li>지난달 스마트폰 등에 쓰이는 범용 메모리 칩의 계약 가격이 거의 2년 만에 처음으로 떨어졌어요. 서버용 부품 가격도 정체 상태예요.</li><li>시장조사업체 DRAMeXchange에 따르면 메모리카드와 USB에 쓰이는 대표 낸드플래시 가격은 11월에 약 8% 내렸어요. 현물시장에서는 낸드 가격이 몇 달째 내리고 있고, 데이터센터용 HBM의 기초인 D램도 약세가 시작됐어요.</li><li>AI 덕분에 메모리가 수십 년간 반복된 호황과 불황의 굴레를 벗어났다는 믿음이 흔들리고 있어요. 이 믿음이 아시아 증시와 하드웨어 투자에서 수조 달러의 상승을 떠받쳐 왔어요.</li><li>배경에는 AI 인프라 투자와 데이터센터 자금 조달에 대한 우려가 있어요. 미국 당국의 엔비디아 조사로 AI 투자에 대한 신뢰도 약해졌고, AI 네오클라우드 업계 붕괴, 엔비디아 경영진 혼란, 미국의 반도체 수출 규제 강화도 겹쳤어요.</li><li>번스타인은 메모리 가격이 1년 안에 정점을 찍고, 낸드 가격은 6개월 뒤 내리기 시작할 수 있다고 봤어요. 마이크론의 투자의견을 내리고, 삼성전자·SK하이닉스·키옥시아의 목표주가를 거의 절반으로 깎았어요.</li><li>10월 이후 삼성전자, SK하이닉스, 마이크론 3사의 시가총액은 합쳐서 약 9,600억 달러 가까이 줄었어요.</li><li>헤지아이의 펠릭스 왕은 내년에 자금 조달 병목과 수출 통제가 심해지면 수요 감소가 나타날 수 있다고 경고했어요.</li>
+  </ul>
+  
+  
+  <details class="glossary">
+    <summary>용어 풀이</summary>
+    <dl>
+      <dt>슈퍼사이클</dt><dd>일시적인 호황이 아니라 아주 오랫동안 가격과 실적이 좋은 상태가 이어지는 장기 호황을 말해요.</dd><dt>낸드플래시·D램</dt><dd>각각 데이터를 저장하는 메모리 반도체와 작업 중 데이터를 잠깐 담아 두는 메모리 반도체예요.</dd><dt>HBM</dt><dd>AI 데이터센터에 많이 쓰이는 고성능 메모리로, D램을 여러 겹 쌓아 만들어요.</dd>
+    </dl>
+  </details>
+  
+  <div class="korea"><strong>한국엔?</strong>삼성전자와 SK하이닉스는 주가와 실적이 메모리 가격에 크게 좌우되기 때문에, 가격 둔화가 이어지면 한국 반도체 수출과 증시에 부담이 될 수 있어요.</div>
+  
+  <div class="src">
+    <span class="src-name">출처: Yahoo Finance (Bloomberg)</span>
+    <span class="src-link">
+      
+      <a class="btn" href="https://finance.yahoo.com/technology/ai/articles/cracks-emerge-memory-supercycle-threats-223000366.html" target="_blank" rel="noopener">원문 보기 · Yahoo Finance</a>
+    </span>
+  </div>
+</article>
+
+
+
+
+
+
+<footer class="site">
+  <p>5개 매체(Bloomberg·Nikkei Asia·CNN Business·CNBC·Yahoo Finance)의 기사 중 파급력(40)·한국 연관성(25)·새로움(20)·후속성(15) 점수로 골랐어요. 특이사항 표시 기사는 무료 본문 없이 3개 이상 매체를 교차 확인해 요약했어요.</p>
+  <p><a href="../index.html">지난 뉴스 모아보기 →</a></p>
+</footer>
+
+</div>
+</body>
+</html>
