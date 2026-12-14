@@ -1,12 +1,12 @@
 name: 오늘의 경제 3
 
 on:
+  # 주 실행은 외부 예약 서비스(cron-job.org)가 07:40·08:17에 아래 workflow_dispatch를 auto=true로 불러요.
+  # GitHub 자체 예약은 2026년 11월 말부터 몇 시간씩 늦거나 빠지는 일이 잦아서, 최후의 예비로만 남겨 둬요.
+  # (늦게 시작해도 오늘 뉴스가 이미 있으면 Claude를 부르지 않고 바로 끝나요.)
   schedule:
-    # 한국시간 월~금 07:40 시작 (= UTC 일~목 22:40). 08:00에 맞춰 카톡을 보내요.
-    - cron: "40 22 * * 0-4"
-    # 예비 실행: GitHub이 예약 실행을 빠뜨리는 날 대비 (한국 월~금 08:17 = UTC 일~목 23:17).
-    # 오늘 뉴스가 이미 있으면 Claude를 부르지 않고 바로 끝나요.
-    - cron: "17 23 * * 0-4"
+    - cron: "40 22 * * 0-4"   # 한국 월~금 07:40 (= UTC 일~목 22:40)
+    - cron: "17 23 * * 0-4"   # 한국 월~금 08:17
   workflow_dispatch:
     inputs:
       date:
@@ -17,6 +17,10 @@ on:
         description: "카톡 보내기"
         type: boolean
         default: true
+      auto:
+        description: "자동 실행(외부 예약용): 오늘 뉴스가 이미 있으면 건너뛰고, 8시에 맞춰 보내요"
+        type: boolean
+        default: false
 
 concurrency:
   group: daily-news
@@ -44,9 +48,9 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
 
-      - name: 오늘 이미 만들었는지 확인 (예약 실행만)
+      - name: 오늘 이미 만들었는지 확인 (예약·자동 실행만)
         id: check
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || github.event.inputs.auto == 'true'
         run: python -m news.main check-done
 
       - name: 뉴스 만들기
@@ -116,7 +120,8 @@ jobs:
       KAKAO_CLIENT_SECRET: ${{ secrets.KAKAO_CLIENT_SECRET }}
       KAKAO_REFRESH_TOKEN: ${{ secrets.KAKAO_REFRESH_TOKEN }}
       GH_PAT: ${{ secrets.GH_PAT }}
-      NO_WAIT: ${{ github.event_name == 'workflow_dispatch' && '--no-wait' || '' }}
+      # 직접 누른 실행은 바로 보내고, 예약·자동 실행은 8시까지 기다렸다가 보내요
+      NO_WAIT: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.auto != 'true') && '--no-wait' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
