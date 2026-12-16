@@ -67,11 +67,26 @@ def already_done(dt: date) -> str:
     return ""
 
 
+def auto_skip_reason(now: datetime | None = None) -> str:
+    """자동 실행(예약·외부 요청)을 건너뛸 이유. 없으면 "".
+
+    1) 허용 시간(07:00~11:59)이 아니면 건너뛰어요. GitHub 예약이 몇 시간 늦게 시작되면
+       새벽 1시에 '오늘 호'를 반쪽짜리로 만들어 보내고, 정작 8시 실행은 '이미 있음'으로 건너뛰는 일이 생겨서예요.
+    2) 오늘 뉴스가 이미 있으면 건너뛰어요.
+    """
+    now = (now or datetime.now(KST)).astimezone(KST)
+    start, end = config.AUTO_RUN_HOURS
+    if not (start <= now.hour < end):
+        return (f"지금 {now:%H:%M}은 자동 실행 시간({start:02d}:00~{end:02d}:00)이 아니에요 "
+                "(GitHub 예약이 늦게 시작된 경우)")
+    return already_done(now.date())
+
+
 def cmd_check_done(args) -> None:
-    """예약 실행 시작 전에 확인: 이미 만들었으면 done=true (이후 단계는 건너뛰어요)."""
+    """예약·자동 실행 시작 전에 확인: 건너뛸 이유가 있으면 done=true (이후 단계는 건너뛰어요)."""
     import os
-    reason = already_done(today_issue_date())
-    print(f"  · {reason} → 이번 예비 실행은 건너뛰어요" if reason else "  · 오늘 뉴스가 아직 없어요 → 만들어요")
+    reason = auto_skip_reason()
+    print(f"  · {reason} → 이번 실행은 건너뛰어요" if reason else "  · 오늘 뉴스가 아직 없어요 → 만들어요")
     out = os.environ.get("GITHUB_OUTPUT")
     if out:
         with open(out, "a", encoding="utf-8") as f:
